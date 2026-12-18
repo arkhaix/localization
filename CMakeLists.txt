@@ -10,6 +10,12 @@ include(cmake/CcpBuildConfigurations.cmake)
 
 find_package(carbon-blueexposure REQUIRED CONFIG)
 find_package(carbon-blue REQUIRED CONFIG)
+find_package(flatbuffers REQUIRED CONFIG)
+
+flatbuffers_generate_headers(
+    TARGET FlatbuffersGeneratedHeaders
+    SCHEMAS ${CMAKE_CURRENT_SOURCE_DIR}/messages.fbs
+)
 
 set(headers
     autoversion.h
@@ -39,7 +45,7 @@ ccp_add_library(EveLocalization SHARED
     ${headers}
     ${sources}
 )
-target_link_libraries(EveLocalization PRIVATE Blue BlueExposure)
+target_link_libraries(EveLocalization PRIVATE Blue BlueExposure flatbuffers::flatbuffers FlatbuffersGeneratedHeaders)
 
 target_precompile_headers(EveLocalization PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/stdafx.h)
 target_include_directories(EveLocalization PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -88,6 +94,9 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
                     COMMAND_EXPAND_LISTS
             )
         endif ()
+
+        # the module that generates the flatbuffer test data
+        add_subdirectory(test_module)
 
         # add the python tests
         list(APPEND PYTHON_TESTS test_eveLocalization.py)
